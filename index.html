@@ -245,7 +245,7 @@ function addOrder() {
         <label>Leverage (Đòn bẩy)</label>
         <input type="number" id="l${orderCount}" placeholder="VD: 150">
 
-        <label>Hướng (LONG / SHORT)</label>
+        <label>LỆNH (LONG / SHORT)</label>
         <select id="dir${orderCount}">
             <option value="LONG">LONG</option>
             <option value="SHORT">SHORT</option>
@@ -276,7 +276,7 @@ function calcLiq() {
         results += `
             ✨ <b>Lệnh #${i}</b><br>
             Entry: <b>${e}</b> — Margin: <b>${m}</b> — Leverage: <b>${l}</b><br>
-            Hướng: <b style="color:${dir==='LONG'?'#4dff96':'#ff4d4d'}">${dir}</b><br>
+            LỆNH: <b style="color:${dir==='LONG'?'#4dff96':'#ff4d4d'}">${dir}</b><br>
             🚨 Thanh lý: <b>${liq.toFixed(2)}</b><br><br>
         `;
     }
@@ -288,3 +288,4 @@ function calcLiq() {
 
 </body>
 </html>
+
