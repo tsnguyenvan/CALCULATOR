@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto Tools - Tabs</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 20px;
+        height: 100vh;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #0a0f24, #060a18 70%);
+        color: #cfe2ff;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .tabs {
+        width: 100%;
+        max-width: 650px;
+    }
+
+    .tab-buttons {
+        display: flex;
+        margin-bottom: 15px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(80,140,255,0.3);
+    }
+
+    .tab-buttons button {
+        flex: 1;
+        padding: 14px;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        background: rgba(0,20,60,0.4);
+        color: #9fc5ff;
+        transition: 0.25s;
+    }
+
+    .tab-buttons button.active {
+        background: rgba(80,140,255,0.22);
+        color: #fff;
+        text-shadow: 0 0 8px #7ab6ff;
+        box-shadow: inset 0 0 18px rgba(120,170,255,0.35);
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    /* --- Container Style (Giống Code 1) --- */
+    .container {
+        width: 100%;
+        padding: 26px;
+        border-radius: 18px;
+        background: rgba(0, 20, 60, 0.45);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(80, 140, 255, 0.35);
+        box-shadow: 0 0 25px rgba(80, 140, 255, 0.3),
+                    inset 0 0 25px rgba(80, 140, 255, 0.08);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 24px;
+        font-size: 26px;
+        font-weight: 700;
+        background: linear-gradient(90deg, #7ab6ff, #d0e4ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 10px rgba(120,170,255,0.7);
+    }
+
+    label {
+        font-size: 15px;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        font-size: 17px;
+        margin-bottom: 20px;
+        background: rgba(180,200,255,0.06);
+        border-radius: 12px;
+        border: 1px solid rgba(140,170,255,0.3);
+        color: #e8f0ff;
+        box-shadow: inset 0 0 10px rgba(100,140,255,0.15);
+        outline: none;
+    }
+
+    input::placeholder {
+        color: #8ca6d8;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        background: rgba(110,150,255,0.25);
+        border: 1px solid rgba(130,160,255,0.4);
+        border-radius: 14px;
+        color: #dce9ff;
+        font-size: 17px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(100,160,255,0.35);
+    }
+
+    .result {
+        margin-top: 20px;
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(110,150,255,0.08);
+        border: 1px solid rgba(120,150,255,0.25);
+        box-shadow: inset 0 0 18px rgba(120,150,255,0.18);
+        text-align: center;
+        font-size: 19px;
+    }
+
+    .order-box {
+        padding: 18px;
+        background: rgba(0, 35, 90, 0.35);
+        border-radius: 16px;
+        border: 1px solid rgba(80,140,255,0.35);
+        margin-top: 18px;
+        box-shadow: inset 0 0 12px rgba(120,150,255,0.15);
+    }
+
+    .long { color: #4dff96; font-weight: 700; text-shadow: 0 0 8px #4dff96; }
+    .short { color: #ff4d4d; font-weight: 700; text-shadow: 0 0 8px #ff4d4d; }
+</style>
+</head>
+
+<body>
+
+<div class="tabs">
+
+    <!-- TAB BUTTONS -->
+    <div class="tab-buttons">
+        <button class="active" onclick="openTab(1)">Leverage Calculator</button>
+        <button onclick="openTab(2)">Cross Liquidation</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div id="tab1" class="tab-content active">
+        <div class="container">
+            <h2>LEVERAGE CALCULATOR</h2>
+
+            <label>Entry</label>
+            <input type="number" id="entry" placeholder="Nhập Entry..." oninput="autoCalc()">
+
+            <label>SL (Stop Loss)</label>
+            <input type="number" id="sl" placeholder="Nhập SL..." oninput="autoCalc()">
+
+            <div id="result" class="result">⏳ ĐÒN BẨY.</div>
+        </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div id="tab2" class="tab-content">
+        <div class="container">
+            <h2>Cross Liquidation Calculator</h2>
+
+            <label>Số dư ví (Equity)</label>
+            <input type="number" id="wallet" placeholder="VD: 70">
+
+            <label>Các lệnh đang mở</label>
+            <div id="orders"></div>
+
+            <button onclick="addOrder()">+ Thêm lệnh</button>
+            <button onclick="calcLiq()">Tính thanh lý</button>
+
+            <div class="result" id="result2">Kết quả sẽ hiện ở đây...</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* ---------------- TAB SWITCH ---------------- */
+function openTab(n) {
+    document.querySelectorAll(".tab-buttons button").forEach(btn => btn.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+
+    document.querySelectorAll(".tab-buttons button")[n-1].classList.add("active");
+    document.querySelector("#tab" + n).classList.add("active");
+}
+
+/* ---------------- AUTO CALC (TAB 1) ---------------- */
+function autoCalc() {
+    let entry = parseFloat(document.getElementById("entry").value);
+    let sl = parseFloat(document.getElementById("sl").value);
+    let resultBox = document.getElementById("result");
+
+    if (!entry || !sl) {
+        resultBox.innerHTML = "⏳ Nhập Entry và SL để tính tự động...";
+        return;
+    }
+    if (entry === sl) {
+        resultBox.innerHTML = "⚠️ Entry và SL không được bằng nhau!";
+        return;
+    }
+
+    let type = entry > sl ? "LONG" : "SHORT";
+    let typeClass = entry > sl ? "long" : "short";
+
+    let lev = entry / Math.abs(entry - sl);
+
+    resultBox.innerHTML = `
+        ⚡ Đòn bẩy: <b>x${lev.toFixed(1)}</b><br>
+        📌 Loại lệnh: <span class="${typeClass}">${type}</span>
+    `;
+}
+
+/* ---------------- CALC LIQ (TAB 2) ---------------- */
+let orderCount = 0;
+
+function addOrder() {
+    orderCount++;
+    const div = document.createElement('div');
+    div.className = 'order-box';
+    div.innerHTML = `
+        <label>Lệnh #${orderCount} - Entry</label>
+        <input type="number" id="e${orderCount}" placeholder="Entry lệnh">
+
+        <label>Margin (Số tiền vào lệnh)</label>
+        <input type="number" id="m${orderCount}" placeholder="VD: 3">
+
+        <label>Leverage (Đòn bẩy)</label>
+        <input type="number" id="l${orderCount}" placeholder="VD: 150">
+
+        <label>Hướng (LONG / SHORT)</label>
+        <select id="dir${orderCount}">
+            <option value="LONG">LONG</option>
+            <option value="SHORT">SHORT</option>
+        </select>
+    `;
+    document.getElementById('orders').appendChild(div);
+}
+
+function calcLiq() {
+    let wallet = parseFloat(document.getElementById('wallet').value) || 0;
+    let results = "";
+
+    for (let i = 1; i <= orderCount; i++) {
+        let e = parseFloat(document.getElementById(`e${i}`).value);
+        let m = parseFloat(document.getElementById(`m${i}`).value);
+        let l = parseFloat(document.getElementById(`l${i}`).value);
+        let dir = document.getElementById(`dir${i}`).value;
+
+        if (!e || !m || !l) continue;
+
+        let posSize = m * l;
+        let equity = wallet + m;
+
+        let liq = dir === "LONG"
+            ? e * (1 - equity / posSize)
+            : e * (1 + equity / posSize);
+
+        results += `
+            ✨ <b>Lệnh #${i}</b><br>
+            Entry: <b>${e}</b> — Margin: <b>${m}</b> — Leverage: <b>${l}</b><br>
+            Hướng: <b style="color:${dir==='LONG'?'#4dff96':'#ff4d4d'}">${dir}</b><br>
+            🚨 Thanh lý: <b>${liq.toFixed(2)}</b><br><br>
+        `;
+    }
+
+    if (results === "") results = "❌ Chưa nhập lệnh nào!";
+    document.getElementById('result2').innerHTML = results;
+}
+</script>
+
+</body>
+</html>
